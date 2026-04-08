@@ -14,6 +14,12 @@ let
     sourcePreference = "wheel";
   };
 
+  pyprojectOverrides = _final: prev: {
+    atomicwrites = prev.atomicwrites.overrideAttrs (old: {
+      nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ prev.setuptools ];
+    });
+  };
+
   pythonSet =
     (callPackage pyproject-nix.build.packages {
       python = python311;
@@ -21,6 +27,7 @@ let
       (lib.composeManyExtensions [
         pyproject-build-systems.overlays.default
         overlay
+        pyprojectOverrides
       ]);
 in
 pythonSet.mkVirtualEnv "hermes-agent-env" {
